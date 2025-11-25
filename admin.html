@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — Anime katalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{ --bg:#0b1020; --text:#e6e9f2; --muted:#b9c0d4; --card:#121732; --border:#1f2750; --ok:#9cff6a; --warn:#ff6ad5; }
+    html,body{margin:0;background:linear-gradient(180deg,#0b1020,#0b1020);color:var(--text);font-family:Poppins,system-ui,sans-serif}
+    header{max-width:1000px;margin:0 auto;padding:20px;display:flex;justify-content:space-between;align-items:center}
+    a{color:#8bd0ff;text-decoration:none}
+    .wrap{max-width:1000px;margin:0 auto;padding:20px}
+    .panel{border:1px solid var(--border); background:var(--card); border-radius:16px; padding:16px}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .input, .btn{border:1px solid var(--border); background:#0f1430; color:var(--text); padding:12px; border-radius:12px; outline:none}
+    .btn{cursor:pointer; font-weight:700}
+    .btn.ok{background:linear-gradient(135deg,#9cff6a,#6ae3ff); color:#051208}
+    .btn.warn{background:linear-gradient(135deg,#ff6ad5,#ffd86a); color:#14070f}
+    table{width:100%; border-collapse:collapse; margin-top:16px}
+    th,td{border-bottom:1px solid #1f2750; padding:10px; text-align:left; font-size:14px}
+    td img{width:96px; height:54px; object-fit:cover; border-radius:8px}
+    .tools{display:flex; gap:8px}
+  </style>
+</head>
+<body>
+  <header>
+    <div><b>Admin panel</b></div>
+    <nav><a href="index.html">? Foydalanuvchi sahifasi</a></nav>
+  </header>
+
+  <div class="wrap">
+    <div class="panel">
+      <h2>Yangi anime qo‘shish</h2>
+      <div class="row">
+        <input id="name" class="input" placeholder="Anime nomi" />
+        <input id="image" class="input" placeholder="Rasm URL (16:9 tavsiya)" />
+      </div>
+      <div class="row">
+        <input id="link" class="input" placeholder="Asl egasi saytiga link (https://...)" />
+        <input id="tags" class="input" placeholder="Teglar (vergul bilan ajratib: action,sci-fi)" />
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px">
+        <button id="addBtn" class="btn ok">Qo‘shish</button>
+        <button id="exportBtn" class="btn">Export JSON</button>
+        <label class="btn warn" style="position:relative; overflow:hidden">
+          Import JSON
+          <input id="importFile" type="file" accept="application/json" style="position:absolute; inset:0; opacity:0; cursor:pointer">
+        </label>
+        <button id="clearAll" class="btn warn">Barchasini tozalash</button>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h2>Ro‘yxat</h2>
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>Rasm</th><th>Nom</th><th>Link</th><th>Teglar</th><th>Amallar</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'animes';
+    function read(){ try { return JSON.parse(localStorage.getItem(KEY)||'[]'); } catch(e){ return []; } }
+    function write(v){ localStorage.setItem(KEY, JSON.stringify(v)); }
+    function render(){
+      const data = read();
+      const tbody = document.querySelector('#tbl tbody');
+      tbody.innerHTML = '';
+      data.forEach(item=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><img src="${item.image||''}" alt=""></td>
+          <td>${item.name||''}</td>
+          <td><a href="${item.link||'#'}" target="_blank" rel="noopener">${item.link||''}</a></td>
+          <td>${(item.tags||[]).map(t=>`<span>#${t}</span>`).join(' ')}</td>
+          <td class="tools">
+            <button class="btn" data-id="${item.id}" data-act="edit">Tahrirlash</button>
+            <button class="btn warn" data-id="${item.id}" data-act="del">O‘chirish</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('addBtn').addEventListener('click', ()=>{
+      const name = document.getElementById('name').value.trim();
+      const image = document.getElementById('image').value.trim();
+      const link = document.getElementById('link').value.trim();
+      const tags = document.getElementById('tags').value.split(',').map(s=>s.trim()).filter(Boolean);
+      if(!name || !link){ alert('Nom va Link majburiy'); return; }
+      const data = read();
+      data.push({ id: crypto.randomUUID(), name, image, link, tags, created: Date.now() });
+      write(data);
+      document.getElementById('name').value='';
+      document.getElementById('image').value='';
+      document.getElementById('link').value='';
+      document.getElementById('tags').value='';
+      render();
+    });
+
+    document.getElementById('tbl').addEventListener('click', (ev)=>{
+      const btn = ev.target.closest('button'); if(!btn) return;
+      const id = btn.dataset.id, act = btn.dataset.act;
+      const data = read();
+      const ix = data.findIndex(x=>x.id===id); if(ix<0) return;
+
+      if(act==='del'){
+        if(confirm('O‘chirishni tasdiqlaysizmi?')){
+          data.splice(ix,1); write(data); render();
+        }
+      } else if(act==='edit'){
+        const item = data[ix];
+        const name = prompt('Nom:', item.name) ?? item.name;
+        const image = prompt('Rasm URL:', item.image) ?? item.image;
+        const link = prompt('Link (https://):', item.link) ?? item.link;
+        const tags = prompt('Teglar (vergul):', (item.tags||[]).join(',')) ?? (item.tags||[]).join(',');
+        data[ix] = { ...item, name: name.trim(), image: image.trim(), link: link.trim(), tags: tags.split(',').map(s=>s.trim()).filter(Boolean) };
+        write(data); render();
+      }
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', ()=>{
+      const blob = new Blob([localStorage.getItem(KEY)||'[]'], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='anime-catalog.json'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importFile').addEventListener('change', (ev)=>{
+      const file = ev.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{ try { write(JSON.parse(reader.result)); render(); } catch(e){ alert('JSON xato'); } };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('clearAll').addEventListener('click', ()=>{
+      if(confirm('Barcha ma’lumotni tozalashni tasdiqlaysizmi?')){
+        localStorage.removeItem(KEY); render();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>

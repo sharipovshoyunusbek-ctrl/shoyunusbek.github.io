@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anime katalog — Rang-barang va harakchan</title>
+  <meta name="description" content="Anime havolalar katalogi — qidir, bos va asl egasining saytiga o‘t." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b1020; --text:#e6e9f2; --muted:#b9c0d4;
+      --card:#121732; --border:#1f2750;
+      --accent1:#ff6ad5; --accent2:#6ae3ff; --accent3:#9cff6a; --accent4:#ffd86a;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:radial-gradient(1200px 600px at 10% 10%, #121a3a 0%, #0b1020 60%), #0b1020;color:var(--text);font-family:Poppins, Noto Sans, system-ui, sans-serif}
+    .bg-orbs{
+      position:fixed; inset:0; pointer-events:none; z-index:-1; filter:blur(40px) saturate(120%);
+    }
+    .orb{position:absolute; width:320px; height:320px; border-radius:50%; opacity:0.35; animation:float 12s ease-in-out infinite}
+    .orb.a{background:conic-gradient(from 180deg,var(--accent1),transparent); top:8%; left:5%}
+    .orb.b{background:conic-gradient(from 240deg,var(--accent2),transparent); bottom:10%; right:8%; animation-duration:15s}
+    .orb.c{background:conic-gradient(from 60deg,var(--accent3),transparent); top:40%; right:20%; animation-duration:18s}
+    @keyframes float{
+      0%,100%{transform:translateY(0) translateX(0) scale(1)}
+      50%{transform:translateY(-18px) translateX(12px) scale(1.03)}
+    }
+
+    header{max-width:1100px;margin:0 auto;padding:20px 20px;display:flex;align-items:center;justify-content:space-between}
+    .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:0.5px}
+    .logo .spark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent1),var(--accent2));box-shadow:0 0 24px var(--accent2)}
+    nav a{color:var(--muted);text-decoration:none;margin-left:16px}
+    nav a:hover{color:var(--text)}
+
+    .hero{max-width:1100px;margin:12px auto 0; padding:24px; background:linear-gradient(180deg, rgba(255,106,213,0.08), rgba(106,227,255,0.08)); border:1px solid var(--border); border-radius:20px}
+    .hero h1{margin:0 0 6px; font-size:32px}
+    .hero p{margin:0; color:var(--muted)}
+    .controls{display:grid; grid-template-columns:1.3fr 1fr 1fr auto; gap:12px; margin-top:16px}
+    .input, .select, .btn{
+      border:1px solid var(--border); background:var(--card); color:var(--text);
+      padding:12px 12px; border-radius:12px; outline:none
+    }
+    .input::placeholder{color:#94a3b8}
+    .btn{background:linear-gradient(135deg,var(--accent2),var(--accent1)); color:#08121a; font-weight:700; cursor:pointer}
+    .btn:hover{filter:brightness(1.08)}
+    .grid{max-width:1100px; margin:20px auto; padding:0 20px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px}
+    .card{
+      background:linear-gradient(180deg, #121732, #0f1430);
+      border:1px solid var(--border); border-radius:16px; overflow:hidden;
+      transform:translateZ(0); transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      position:relative
+    }
+    .card:hover{transform:translateY(-6px); box-shadow:0 10px 30px rgba(0,0,0,0.35); border-color:#33407a}
+    .thumb{aspect-ratio:16/9; width:100%; object-fit:cover; background:#0d1228}
+    .body{padding:12px 12px 14px}
+    .title{font-weight:700; font-size:16px; margin:0 0 4px}
+    .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+    .tag{font-size:12px; padding:6px 8px; border-radius:999px; border:1px solid #2a356b; background:rgba(255,255,255,0.04)}
+    .go{position:absolute; top:10px; right:10px; background:linear-gradient(135deg,var(--accent3),var(--accent4)); color:#06120a; border:none; border-radius:999px; padding:6px 10px; font-weight:800; cursor:pointer}
+    .empty{max-width:900px; margin:40px auto; padding:18px; border:1px dashed #33407a; border-radius:14px; text-align:center; color:var(--muted)}
+    footer{max-width:1100px; margin:30px auto; padding:20px; color:var(--muted); border-top:1px solid var(--border)}
+    .legal{font-size:13px}
+
+    @media (max-width:760px){
+      .controls{grid-template-columns:1fr 1fr auto}
+      .hide-mobile{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="orb c"></div>
+  </div>
+
+  <header>
+    <div class="logo"><div class="spark"></div> ANIME KATALOG</div>
+    <nav>
+      <a href="admin.html">Admin</a>
+      <a href="#about">Haqida</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Anime havolalar katalogi</h1>
+    <p>Qidir, top va to‘g‘ridan-to‘g‘ri asl egasining saytiga yo‘naltiril. Kontent bizda emas, havola orqali ko‘rsatiladi.</p>
+    <div class="controls">
+      <input id="q" class="input" type="search" placeholder="Anime qidirish (nomi)..." />
+      <select id="tagSel" class="select">
+        <option value="">Teg bo‘yicha filtrlash</option>
+      </select>
+      <select id="sortSel" class="select">
+        <option value="new">Yangi qo‘shilgan</option>
+        <option value="az">A ? Z</option>
+        <option value="za">Z ? A</option>
+      </select>
+      <button id="clearBtn" class="btn">Tozalash</button>
+    </div>
+  </section>
+
+  <main class="grid" id="grid"></main>
+  <div id="empty" class="empty" style="display:none">Hozircha hech narsa yo‘q. Admin panel orqali anime qo‘sh.</div>
+
+  <footer>
+    <div class="legal">Yo‘naltirish siyosati: kartani bosganda kontent <b>asl egasining sayti</b>ga ochiladi (noopener). Biz faqat havolalar katalogini taqdim etamiz.</div>
+  </footer>
+
+  <script>
+    const KEY = 'animes';
+    function readData(){
+      try { return JSON.parse(localStorage.getItem(KEY) || '[]'); }
+      catch(e){ return []; }
+    }
+    function uniqTags(items){
+      const set = new Set();
+      items.forEach(x => (x.tags||[]).forEach(t => set.add(t)));
+      return Array.from(set).sort();
+    }
+    function render(){
+      const data = readData();
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const tag = document.getElementById('tagSel').value;
+      const sort = document.getElementById('sortSel').value;
+
+      let items = data.filter(x =>
+        (!q || (x.name||'').toLowerCase().includes(q)) &&
+        (!tag || (x.tags||[]).includes(tag))
+      );
+
+      if(sort === 'az') items.sort((a,b)=>a.name.localeCompare(b.name));
+      else if(sort === 'za') items.sort((a,b)=>b.name.localeCompare(a.name));
+      else items.sort((a,b)=> (b.created||0)-(a.created||0));
+
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+
+      document.getElementById('empty').style.display = items.length ? 'none' : 'block';
+
+      items.forEach(item=>{
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <button class="go" title="Asl saytga o‘tish">GO</button>
+          <img class="thumb" src="${item.image||''}" alt="${item.name||''}" onerror="this.src='https://images.unsplash.com/photo-1618336753974-aae8e04506aa?q=80&w=1280&auto=format&fit=crop';">
+          <div class="body">
+            <h3 class="title">${item.name||'—'}</h3>
+            <div class="tags">${(item.tags||[]).map(t=>`<span class="tag">#${t}</span>`).join('')}</div>
+          </div>
+        `;
+        card.addEventListener('click', (ev)=>{
+          // GO tugmasi yoki kartaning istalgan joyi — hammasi yo‘naltiradi
+          ev.preventDefault();
+          const url = item.link;
+          if(!url) return;
+          // no referrer leak: noopener
+          window.open(url, '_blank', 'noopener');
+        });
+        grid.appendChild(card);
+      });
+
+      // Tag select to'ldirish
+      const tagSel = document.getElementById('tagSel');
+      const tags = uniqTags(data);
+      const current = tagSel.value;
+      tagSel.innerHTML = '<option value="">Teg bo‘yicha filtrlash</option>' + tags.map(t=>`<option>${t}</option>`).join('');
+      tagSel.value = current || '';
+    }
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      render();
+      document.getElementById('q').addEventListener('input', render);
+      document.getElementById('tagSel').addEventListener('change', render);
+      document.getElementById('sortSel').addEventListener('change', render);
+      document.getElementById('clearBtn').addEventListener('click', ()=>{
+        document.getElementById('q').value=''; document.getElementById('tagSel').value=''; document.getElementById('sortSel').value='new';
+        render();
+      });
+
+      // Demo ma'lumot (agar bo'sh bo'lsa), istasang o'chir
+      const data = readData();
+      if(data.length===0){
+        const demo = [
+          {id:crypto.randomUUID(), name:'Cyber Ninja', image:'https://images.unsplash.com/photo-1618336753974-aae8e04506aa?q=80&w=1280&auto=format&fit=crop', link:'https://example.com/anime/cyberninja', tags:['action','sci-fi'], created:Date.now()},
+          {id:crypto.randomUUID(), name:'Sakura Dreams', image:'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?q=80&w=1280&auto=format&fit=crop', link:'https://example.com/anime/sakura', tags:['romance','sliceoflife'], created:Date.now()-1000}
+        ];
+        localStorage.setItem(KEY, JSON.stringify(demo));
+        render();
+      }
+    });
+  </script>
+</body>
+</html>
